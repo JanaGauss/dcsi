@@ -2,9 +2,10 @@ source("code/functions/plot_functions.R")
 source("code/functions/generate_data.R")
 library(ggplot2)
 library(cowplot)
+library(factoextra)
 
 cols <- c("max_ARI",
-          "DCSI", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
+          "DCSI", "DBCV*_all", "DBCV*_core", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
           paste0(c("calinski_harabasz", "davies_bouldin", "dunn", "silhouette", "CVNN"), "*"))
 
 #### create data frame with results from all experiments ####
@@ -25,11 +26,6 @@ for(i in 1:length(dat_list)){
   if(i == 9){ # only use 2D embedding, as the results of the 3D embeddings are very similar, see Gauss (2022)
     dat <- dat %>%
       filter(n_components_umap == 2)
-  }
-  
-  if(i == 3){
-    dat <- dat %>%
-      filter(mod_choice == "bridge")
   }
   
   dat <- dat[, c(paste0(cols, "_raw"), paste0(cols, "_umap"))]
@@ -67,14 +63,14 @@ dat_2 <- rbind(dat_experiment(E2[25,]),
                dat_experiment(E2[1501,]))
 dat_2$facet <- rep(c(1:4), each = 1000)
 
-dat_3 <- rbind(dat_experiment(E3[800,]),
-               dat_experiment(E3[776,]),
-               dat_experiment(E3[1550,]),
-               dat_experiment(E3[1526,]))
-dat_3$facet <- c(rep(1, nrow(dat_experiment(E3[800,]))),
-                 rep(2, nrow(dat_experiment(E3[776,]))),
-                 rep(3, nrow(dat_experiment(E3[1550,]))),
-                 rep(4, nrow(dat_experiment(E3[1526,]))))
+dat_3 <- rbind(dat_experiment(E3[25,]),
+               dat_experiment(E3[1,]),
+               dat_experiment(E3[775,]),
+               dat_experiment(E3[751,]))
+dat_3$facet <- c(rep(1, nrow(dat_experiment(E3[25,]))),
+                 rep(2, nrow(dat_experiment(E3[1,]))),
+                 rep(3, nrow(dat_experiment(E3[774,]))),
+                 rep(4, nrow(dat_experiment(E3[751,]))))
 
 dat_4 <- rbind(dat_experiment(E4[18,]),
                dat_experiment(E4[1,]))
@@ -151,7 +147,7 @@ ggsave("paper/figures/DataApp.pdf", plot_dataAll, width = 8, height = 12)
 results <- readRDS("results/experiments/results_summary.rds")
 
 dat_cor_2 <- results[, paste0(cols, "_raw")][, -1]
-colnames(dat_cor_2) <- c("DCSI", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
+colnames(dat_cor_2) <- c("DCSI", "DBCV*_all", "DBCV*_core", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
                          paste0(c("CH", "DB", "Dunn", "Silhouette", "CVNN"), "*"))
 
 dat_long <- dat_cor_2
@@ -186,7 +182,7 @@ for(i in unique(results$experiment)){
   dat_cor_temp <- rbind(cor(dat$max_ARI_raw, dat[, paste0(cols[-1], "_raw")], method = "spearman") %>% round(., 2),
                         cor(dat$max_ARI_umap, dat[, paste0(cols[-1], "_umap")], method = "spearman") %>% round(., 2))
   
-  colnames(dat_cor_temp) <- c("DCSI", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
+  colnames(dat_cor_temp) <- c("DCSI", "DBCV*_all", "DBCV*_core", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
                               paste0(c("CH", "DB", "Dunn", "Silhouette", "CVNN"), "*"))
   dat_cor_temp <- as.data.frame(dat_cor_temp)
   dat_cor_temp$experiment <- i
@@ -233,7 +229,7 @@ dat_cor_1 <- rbind(cor(results$max_ARI_umap, results[, paste0(cols, "_umap")], m
                    cor(results$max_ARI_raw, results[, paste0(cols, "_raw")], method = "spearman") %>% round(., 2))
 rownames(dat_cor_1) <- c("ARI umap", "ARI raw data")
 colnames(dat_cor_1) <- c("ARI", 
-                         "DCSI", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
+                         "DCSI", "DBCV*_all", "DBCV*_core", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
                          paste0(c("CH", "DB", "Dunn", "Silhouette", "CVNN"), "*"))
 
 
@@ -243,7 +239,7 @@ cor_plot <- heatmap_cor2(dat_cor_1[, -1], size = 2.5) +
         axis.text.x = element_text(angle = 0))+
   theme(plot.margin=grid::unit(c(1,1,0,0), "mm"))
 
-ggsave("paper/figures/cor_synth.pdf", cor_plot, width = 5.3, height = 0.9)
+ggsave("paper/figures/cor_synth.pdf", cor_plot, width = 7.8, height = 0.9)
 
 
 #### Figure 13: exemplary embeddings ####
@@ -254,7 +250,7 @@ p1 <- plot_2_3d_data(x$data, legend = FALSE, size = 0.6, alpha = 0.6) + labs(tit
 p2 <- plot_2_3d_data(x$dat_umap, legend = FALSE, size = 0.6, alpha = 0.6) + labs(title = "UMAP emb.")
 pg1 <- plot_grid(p1, p2, nrow = 1)
 
-y <- readRDS("results/experiments_rawData/E3_819.rds")
+y <- readRDS("results/experiments_rawData/E3_42.rds")
 
 p3 <- plot_2_3d_data(y$data, legend = FALSE, size = 0.6, alpha = 0.6) + labs(title = "raw data")
 p4 <- plot_2_3d_data(y$dat_umap, legend = FALSE, size = 0.6, alpha = 0.6) + labs(title = "UMAP emb.")
@@ -334,4 +330,96 @@ knitr::kable(
   dat_DCSI, booktabs = TRUE, format = "latex", row.names = FALSE,
   caption = 'Experiment 4: Separation, Connectedness and DCSI on raw data (r) and the embedding (u). ARI is 0 both on the raw data and the embedding.'
 )
+
+
+### correlation between separability measures ####
+dat_cor_2 <- results[, paste0(cols, "_raw")][, -1]
+colnames(dat_cor_2) <- c("DCSI", "DBCV*_all", "DBCV*_core", "DSI", "Density", "ClsCoef", paste0("N", c(1:3)), "LSC",
+                         paste0(c("CH", "DB", "Dunn", "Silhouette", "CVNN"), "*"))
+heatmap_cor2(dat_cor_2, 
+            spear = TRUE)
+
+### PCA ####
+pca <- prcomp(dat_cor_2, scale = TRUE)
+
+summary(pca)
+eig <- pca$sdev^2
+round(eig/sum(eig) ,2)
+
+
+scree_data <- data.frame(Dimension = 1:15,
+                         expl_var = summary(pca)$importance[2, ]*100)
+ggplot(scree_data, aes(x = Dimension, y = expl_var)) +
+  geom_point() +
+  geom_line() +
+  scale_x_continuous(breaks = 1:15) +
+  theme_bw() +
+  labs(y = "Explained Variance (%)")
+
+
+dat_PCA <- as.data.frame(pca$x[, c(1,2)])
+dat_PCA$Experiment <- results$experiment  
+
+
+colors <- c("#000000", "#999999", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "purple")
+
+ggplot(data = dat_PCA) +
+  geom_point(aes(x = PC1, y = PC2, color = Experiment), size = 0.5) +
+  scale_color_manual(values = colors) +
+  theme_bw() +
+  guides(colour = guide_legend(override.aes = list(size=5))) +
+  labs(x = paste0("Dimension 1 (", round(eig[1]/sum(eig)*100, 1), "%)"),
+       y = paste0("Dimension 2 (", round(eig[2]/sum(eig)*100, 1), "%)"))
+
+
+dat_Rot <- as.data.frame(pca$rotation[, c(1,2)])
+dat_Rot$measure <- rownames(dat_Rot)
+
+library(ggrepel)
+
+ggplot(data = dat_Rot) +
+  geom_point(aes(x = PC1, y = PC2)) +
+  geom_hline(yintercept = 0) +
+  geom_vline(xintercept = 0) +
+  geom_text_repel(aes(x = PC1, y = PC2, label = measure)) +
+  theme_bw() +
+  labs(x = "Dimension 1", y = "Dimension 2")
+
+
+pca$rotation[, c(1,2)] %>% round(2)
+
+pca$rotation[, c(1, 2, 3)] %>% round(2)
+# interpretation?
+
+
+# old
+dat_iris <- readRDS("results/experiments_RW/iris_raw.rds")
+dat_wine <- readRDS("results/experiments_RW/wine_raw.rds")
+dat_mnist <- readRDS("results/experiments_RW/mnist_raw.rds")
+dat_cifar <- readRDS("results/experiments_RW/cifar_raw.rds")
+dat_fmnist <- readRDS("results/experiments_RW/fmnist_raw.rds")
+
+
+dat_RW <- data.frame(rbind(dat_iris$sep$sep_all$iris_raw_all,
+                           dat_wine$sep$sep_all$wine_raw_all,
+                           dat_mnist$sep$sep_all$mnist_raw_all,
+                           dat_cifar$sep$sep_all$cifar_raw_all,
+                           dat_fmnist$sep_5$sep_all$fmnist_raw_all,
+                           dat_fmnist$sep_10$sep_all$fmnist_raw_all))
+colnames(dat_RW) <- names(pca$center)
+predict(pca, newdata = dat_RW)
+
+PCA_RW <- as.data.frame(predict(pca, newdata = dat_RW)[, c(1,2)])
+PCA_RW$dataset <- c("I", "W", "M", "C", "F5", "F10")
+
+
+ggplot() +
+  geom_point(data = dat_PCA, aes(x = PC1, y = PC2, color = Experiment), size = 0.5) +
+  scale_color_manual(values = colors) +
+  theme_bw() +
+  guides(colour = guide_legend(override.aes = list(size=5))) +
+  labs(x = paste0("Dimension 1 (", round(eig[1]/sum(eig)*100, 1), "%)"),
+       y = paste0("Dimension 2 (", round(eig[2]/sum(eig)*100, 1), "%)")) +
+  geom_point(data = PCA_RW, aes(x = PC1, y = PC2), size = 3, color = "magenta") +
+  geom_text(data = PCA_RW, aes(x = PC1, y = PC2, label = dataset), fontface = "bold", size = 5, color = "dodgerblue3")
 

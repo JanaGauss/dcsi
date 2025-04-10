@@ -1,6 +1,7 @@
 # Script to create the results data frames in results/experiments.
-# In order to run correctly run this file, all experiments must have been calculated, which takes several days
+# In order to run correctly run this file, all experiments must have been calculated, which takes several days and approx. 90 GB storage
 # (the results are automatically placed in the results/experiments_rawData folder, they are not provided in the git repo).
+
 
 library(dplyr)
 library(stringr)
@@ -44,6 +45,7 @@ readResults <- function(filenames){
   return(results)
   
 }
+
 
 # for E2, E7, E9: add ARI_2, NMI_2
 # for ARI_2 and NMI_2, each noise point of the dbscan result is assigned to its own cluster. 

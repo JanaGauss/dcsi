@@ -6,9 +6,6 @@ library(dplyr)
 library(gridExtra)
 
 
-### ToDo: DCSI nochmal berechnen, Grafiken updaten und Tabelle
-# DCSI einfach nur mit MinPts = 50 berechnen?
-
 colors <- c("#000000", "#999999", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "purple")
 measures <- c("DCSI", "DSI", "N2", "calinski_harabasz*")
 

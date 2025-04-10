@@ -65,6 +65,8 @@ colnames(df_measures) <- c("dist = 2", "dist = 4", "dist = 8",
 df_measures <- cbind(measures[[1]]$measure, df_measures) 
 df_measures[, 2:10] <- df_measures[, 2:10] %>% round(., 2)
 
+saveRDS(df_measures, "results/exemplaryData.rds")
+
 #### Figure 1: separability: classification vs clustering ####
 set.seed(123)
 
